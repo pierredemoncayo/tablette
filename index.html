@@ -705,11 +705,26 @@ function weatherFailed(why) {
   wxRetry = Math.min(wxRetry * 2, 15);
 }
 
-// 1) API Open-Meteo en direct. 2) Plan B : weather.json copié sur le même site.
+// 1) weather.json, déposé sur ce site toutes les 30 min par GitHub (l'iPad le joint toujours :
+//    Open-Meteo n'a qu'une adresse IPv4, injoignable via le partage de connexion de l'iPhone).
+// 2) Si ce fichier manque ou a plus de 2 h : Open-Meteo en direct.
+function wxOk(source) {
+  return function (data) { wxRetry = 1; memSave("wx", data); wxShownAt = new Date().getTime(); renderWeather(data, source); };
+}
+function wxAge(data) {
+  // current_weather.time = "2026-11-29T20:15" (heure de Paris) ; lu sans le parseur ISO d'iOS 9
+  try {
+    var p = String(data.current_weather.time).split(/[-T:]/);
+    return new Date().getTime() - new Date(+p[0], +p[1] - 1, +p[2], +p[3], +p[4]).getTime();
+  } catch (e) { return 1e12; }
+}
 function loadWeather() {
-  getJSON(weatherUrl(),
-    function (data) { wxRetry = 1; memSave("wx", data); wxShownAt = new Date().getTime(); renderWeather(data, "en direct"); },
-    weatherFailed);
+  getJSON("weather.json?t=" + new Date().getTime(),
+    function (data) {
+      if (data && data.current_weather && wxAge(data) < 2 * 3600 * 1000) { wxOk("relais")(data); }
+      else { getJSON(weatherUrl(), wxOk("en direct"), weatherFailed); }
+    },
+    function () { getJSON(weatherUrl(), wxOk("en direct"), weatherFailed); });
 }
 
 /* ============================================================
