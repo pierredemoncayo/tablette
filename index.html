@@ -617,20 +617,23 @@ function weatherUrl() {
     "&timezone=Europe%2FParis&forecast_days=4";
 }
 
+// fail(raison) reçoit un petit texte pour comprendre ce qui coince sur l'iPad
 function getJSON(url, ok, fail) {
-  var x = new XMLHttpRequest();
-  x.open("GET", url, true);
-  x.timeout = 15000;
+  var x = new XMLHttpRequest(), done = false;
+  var end = function (why) { if (!done) { done = true; fail(why); } };
+  try { x.open("GET", url, true); } catch (e) { end("ouverture"); return; }
+  x.timeout = 45000;
   x.onreadystatechange = function () {
-    if (x.readyState !== 4) return;
+    if (x.readyState !== 4 || done) return;
     if (x.status === 200) {
       var data;
-      try { data = JSON.parse(x.responseText); } catch (e) { fail(); return; }
-      ok(data);
-    } else { fail(); }
+      try { data = JSON.parse(x.responseText); } catch (e) { end("réponse illisible"); return; }
+      done = true; ok(data);
+    } else { end(x.status ? "erreur " + x.status : "connexion refusée"); }
   };
-  x.ontimeout = function () { fail(); };
-  x.send();
+  x.ontimeout = function () { end("délai dépassé"); };
+  x.onerror = function () { end("connexion refusée"); };
+  try { x.send(); } catch (e) { end("envoi"); }
 }
 
 // "2026-11-29" -> objet Date local (sans passer par le parseur ISO d'iOS 9)
@@ -665,23 +668,24 @@ function renderWeather(data, source) {
   $("updated").innerHTML = "Météo " + source + " · " + pad(n.getHours()) + "h" + pad(n.getMinutes());
 }
 
-function weatherFailed() {
+// Réseau instable : nouvel essai dans 1 min, puis 2, 4, 8… (15 min au plus), au lieu d'attendre 30 min.
+var wxRetry = 1, wxTimer = null;
+function weatherFailed(why) {
   // On garde la dernière météo affichée si on en avait une
   if ($("weather").innerHTML.indexOf("wx-head") === -1) {
-    $("weather").innerHTML = '<div class="wx-msg">Météo indisponible</div>';
+    $("weather").innerHTML = '<div class="wx-msg">Météo indisponible<br><small>' + (why || "") + '</small></div>';
   }
-  $("updated").innerHTML = "Nouvel essai dans " + CONFIG.weatherEveryMin + " min";
+  $("updated").innerHTML = "Météo : " + (why || "échec") + " · nouvel essai dans " + wxRetry + " min";
+  if (wxTimer) clearTimeout(wxTimer);
+  wxTimer = setTimeout(loadWeather, wxRetry * 60 * 1000);
+  wxRetry = Math.min(wxRetry * 2, 15);
 }
 
 // 1) API Open-Meteo en direct. 2) Plan B : weather.json copié sur le même site.
 function loadWeather() {
   getJSON(weatherUrl(),
-    function (data) { renderWeather(data, "en direct"); },
-    function () {
-      getJSON("weather.json?t=" + new Date().getTime(),
-        function (data) { renderWeather(data, "relais"); },
-        weatherFailed);
-    });
+    function (data) { wxRetry = 1; renderWeather(data, "en direct"); },
+    weatherFailed);
 }
 
 /* ============================================================
@@ -773,10 +777,15 @@ function renderKpi(data) {
 }
 
 var kpiLoaded = false;
+var kpiTimer = null;
 function loadKpi() {
   getJSON("kpi.json?t=" + new Date().getTime(),
     function (data) { kpiLoaded = true; renderKpi(data); },
-    function () { if (!kpiLoaded) kpiMsg("Chiffres indisponibles", "Nouvel essai dans " + CONFIG.kpiEveryMin + " min"); });
+    function (why) {
+      if (!kpiLoaded) kpiMsg("Chiffres indisponibles", (why || "") + " · nouvel essai dans 1 min");
+      if (kpiTimer) clearTimeout(kpiTimer);
+      kpiTimer = setTimeout(loadKpi, 60 * 1000);   // réessaie vite, sans attendre 10 min
+    });
 }
 
 /* ---------- Alternance automatique des deux pages (étape 1 : pas de gestes) ---------- */
