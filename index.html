@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Dashboard Mougins</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<!-- Plein écran quand ajouté à l'écran d'accueil (iOS 9) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
+<link href="https://fonts.googleapis.com/css?family=Rajdhani:400,500,600,700&display=swap" rel="stylesheet">
+<style>
+/* Pas de variables CSS, pas de grid : compatible Safari iOS 9 */
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  background: #000; color: #c9ced6;
+  font-family: "Rajdhani", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none; user-select: none;
+  overflow: hidden;
+}
+body {
+  background: #000;
+  background-image: -webkit-radial-gradient(50% 0%, ellipse, #1a0004 0%, #000 60%);
+  background-image: radial-gradient(ellipse at 50% 0%, #1a0004 0%, #000 60%);
+}
+.page {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  padding: 3vh 4vw;
+  display: -webkit-flex; display: flex;
+  -webkit-flex-direction: column; flex-direction: column;
+  -webkit-justify-content: space-between; justify-content: space-between;
+}
+.label {
+  font-size: 2.2vh; font-weight: 600; letter-spacing: 0.5vh;
+  text-transform: uppercase; color: #6d737c;
+}
+
+/* --- Horloge (argent) --- */
+.top { text-align: center; }
+.clock {
+  font-size: 24vh; line-height: 1; font-weight: 600; letter-spacing: 0.5vh;
+  color: #e8ebef;
+  text-shadow: 0 0 1vh rgba(255,255,255,0.35), 0 0 4vh rgba(200,210,225,0.25);
+}
+.clock .sec { font-size: 9vh; color: #8a9099; text-shadow: none; margin-left: 1vh; }
+.date {
+  font-size: 4.2vh; font-weight: 500; letter-spacing: 0.4vh;
+  color: #a7adb6; text-transform: capitalize; margin-top: 1vh;
+}
+
+/* --- Chrono triathlon (rouge néon) --- */
+.race {
+  text-align: center;
+  border-top: 1px solid #2a0a0e; border-bottom: 1px solid #2a0a0e;
+  padding: 2.5vh 0;
+}
+.race .label { color: #a3202e; }
+.countdown {
+  display: -webkit-flex; display: flex;
+  -webkit-justify-content: center; justify-content: center;
+  margin-top: 1.5vh;
+}
+.unit { margin: 0 2.2vw; min-width: 12vw; }
+.unit .n {
+  display: block;
+  font-size: 13vh; line-height: 1; font-weight: 700;
+  color: #ff1f3d;
+  text-shadow: 0 0 0.8vh #ff1f3d, 0 0 3vh rgba(255,31,61,0.7), 0 0 7vh rgba(255,31,61,0.4);
+}
+.unit .u { font-size: 2.2vh; letter-spacing: 0.4vh; color: #8a1a26; text-transform: uppercase; }
+.race-done {
+  font-size: 7vh; font-weight: 700; color: #ff1f3d; margin-top: 1.5vh;
+  text-shadow: 0 0 1vh #ff1f3d, 0 0 4vh rgba(255,31,61,0.6);
+}
+.race-sub { font-size: 2.6vh; color: #7a7f87; margin-top: 1vh; letter-spacing: 0.2vh; }
+
+/* --- Météo --- */
+.weather {
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: space-between; justify-content: space-between;
+}
+.now { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.now .icon { font-size: 9vh; margin-right: 2vw; }
+.now .t { font-size: 10vh; font-weight: 600; color: #e8ebef; line-height: 1; }
+.now .desc { font-size: 3vh; color: #a7adb6; }
+.now .minmax { font-size: 2.6vh; color: #6d737c; margin-top: 0.4vh; }
+.days { display: -webkit-flex; display: flex; }
+.day { text-align: center; margin-left: 3vw; }
+.day .d { font-size: 2.4vh; color: #6d737c; text-transform: uppercase; letter-spacing: 0.3vh; }
+.day .i { font-size: 4.5vh; margin: 0.5vh 0; }
+.day .r { font-size: 2.8vh; color: #c9ced6; }
+.day .r span { color: #6d737c; }
+.wx-msg { font-size: 3vh; color: #6d737c; }
+.updated { font-size: 1.8vh; color: #3d4148; text-align: right; margin-top: 0.6vh; }
+
+/* Portrait */
+@media (orientation: portrait) {
+  .clock { font-size: 15vh; }
+  .unit .n { font-size: 8vh; }
+  .weather { -webkit-flex-direction: column; flex-direction: column; }
+  .days { margin-top: 3vh; }
+  .day:first-child { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top">
+    <div class="label">Mougins</div>
+    <div class="clock"><span id="hm">--:--</span><span class="sec" id="ss">--</span></div>
+    <div class="date" id="date">&nbsp;</div>
+  </div>
+
+  <div class="race">
+    <div class="label" id="race-name">Triathlon de Cannes</div>
+    <div id="race-body"></div>
+  </div>
+
+  <div>
+    <div class="weather" id="weather"><div class="wx-msg">Chargement de la météo…</div></div>
+    <div class="updated" id="updated"></div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   JAVASCRIPT ES5 UNIQUEMENT (Safari iOS 9) :
+   var/function, XMLHttpRequest, pas de fetch / => / let / const / `...`
+   ============================================================ */
+
+var CONFIG = {
+  lat: 43.6000,
+  lon: 6.9950,
+  // Date de la course, heure locale : année, mois (1-12), jour, heure, minute
+  // (on évite new Date("2026-04-26T08:00") : iOS 9 le lit en UTC)
+  race: { name: "Triathlon de Cannes · format M", y: 2027, m: 4, d: 25, h: 8, mi: 0 },
+  weatherEveryMin: 30,
+  reloadEveryHours: 6   // rechargement complet : évite les fuites mémoire sur un vieil iPad
+};
+
+var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+var JOURS_COURTS = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"];
+var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
+            "août", "septembre", "octobre", "novembre", "décembre"];
+
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+function $(id) { return document.getElementById(id); }
+
+/* ---------- Horloge + date ---------- */
+function tickClock() {
+  var now = new Date();
+  $("hm").innerHTML = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  $("ss").innerHTML = pad(now.getSeconds());
+  $("date").innerHTML = JOURS[now.getDay()] + " " + now.getDate() + " " +
+                        MOIS[now.getMonth()] + " " + now.getFullYear();
+}
+
+/* ---------- Chrono course ---------- */
+function unitHtml(n, u) {
+  return '<div class="unit"><span class="n">' + n + '</span><span class="u">' + u + '</span></div>';
+}
+function tickRace() {
+  var r = CONFIG.race;
+  var target = new Date(r.y, r.m - 1, r.d, r.h, r.mi, 0);
+  var diff = target.getTime() - new Date().getTime();
+  $("race-name").innerHTML = r.name;
+  var dateTxt = r.d + " " + MOIS[r.m - 1] + " " + r.y + " · " + pad(r.h) + "h" + pad(r.mi);
+
+  if (diff <= 0) {
+    $("race-body").innerHTML = '<div class="race-done">Course terminée</div>' +
+      '<div class="race-sub">' + dateTxt + ' — en attente de la prochaine date</div>';
+    return;
+  }
+  var s = Math.floor(diff / 1000);
+  var j = Math.floor(s / 86400); s -= j * 86400;
+  var h = Math.floor(s / 3600);  s -= h * 3600;
+  var m = Math.floor(s / 60);    s -= m * 60;
+  $("race-body").innerHTML =
+    '<div class="countdown">' +
+      unitHtml(j, j > 1 ? "jours" : "jour") +
+      unitHtml(pad(h), "heures") +
+      unitHtml(pad(m), "min") +
+      unitHtml(pad(s), "sec") +
+    '</div><div class="race-sub">' + dateTxt + '</div>';
+}
+
+/* ---------- Météo ---------- */
+// Codes WMO d'Open-Meteo -> [icône, texte]
+function wmo(code) {
+  if (code === 0) return ["☀️", "Ciel dégagé"];
+  if (code === 1) return ["🌤", "Plutôt dégagé"];
+  if (code === 2) return ["⛅️", "Partiellement nuageux"];
+  if (code === 3) return ["☁️", "Couvert"];
+  if (code === 45 || code === 48) return ["🌫", "Brouillard"];
+  if (code >= 51 && code <= 57) return ["🌦", "Bruine"];
+  if (code >= 61 && code <= 67) return ["🌧", "Pluie"];
+  if (code >= 71 && code <= 77) return ["🌨", "Neige"];
+  if (code >= 80 && code <= 82) return ["🌦", "Averses"];
+  if (code === 85 || code === 86) return ["🌨", "Averses de neige"];
+  if (code >= 95) return ["⛈", "Orage"];
+  return ["·", "—"];
+}
+
+function weatherUrl() {
+  return "https://api.open-meteo.com/v1/forecast?latitude=" + CONFIG.lat +
+    "&longitude=" + CONFIG.lon +
+    "&current_weather=true" +
+    "&daily=weathercode,temperature_2m_max,temperature_2m_min" +
+    "&timezone=Europe%2FParis&forecast_days=4";
+}
+
+function getJSON(url, ok, fail) {
+  var x = new XMLHttpRequest();
+  x.open("GET", url, true);
+  x.timeout = 15000;
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4) return;
+    if (x.status === 200) {
+      var data;
+      try { data = JSON.parse(x.responseText); } catch (e) { fail(); return; }
+      ok(data);
+    } else { fail(); }
+  };
+  x.ontimeout = function () { fail(); };
+  x.send();
+}
+
+// "2026-11-29" -> objet Date local (sans passer par le parseur ISO d'iOS 9)
+function parseDay(s) {
+  var p = s.split("-");
+  return new Date(+p[0], +p[1] - 1, +p[2]);
+}
+
+function renderWeather(data, source) {
+  var c = data.current_weather;
+  var d = data.daily;
+  var w = wmo(c.weathercode);
+  var html = '<div class="now"><div class="icon">' + w[0] + '</div><div>' +
+    '<div class="t">' + Math.round(c.temperature) + '°</div>' +
+    '<div class="desc">' + w[1] + '</div>' +
+    '<div class="minmax">Min ' + Math.round(d.temperature_2m_min[0]) +
+    '° · Max ' + Math.round(d.temperature_2m_max[0]) + '° · Vent ' +
+    Math.round(c.windspeed) + ' km/h</div></div></div><div class="days">';
+  for (var i = 1; i < d.time.length && i < 4; i++) {
+    var wd = wmo(d.weathercode[i]);
+    html += '<div class="day"><div class="d">' + JOURS_COURTS[parseDay(d.time[i]).getDay()] +
+      '</div><div class="i">' + wd[0] + '</div><div class="r">' +
+      Math.round(d.temperature_2m_max[i]) + '° <span>' +
+      Math.round(d.temperature_2m_min[i]) + '°</span></div></div>';
+  }
+  html += '</div>';
+  $("weather").innerHTML = html;
+  var n = new Date();
+  $("updated").innerHTML = "Météo " + source + " · mise à jour " + pad(n.getHours()) + "h" + pad(n.getMinutes());
+}
+
+function weatherFailed() {
+  // On garde la dernière météo affichée si on en avait une
+  if ($("weather").innerHTML.indexOf("class=\"now\"") === -1) {
+    $("weather").innerHTML = '<div class="wx-msg">Météo indisponible</div>';
+  }
+  $("updated").innerHTML = "Nouvel essai dans " + CONFIG.weatherEveryMin + " min";
+}
+
+// 1) API Open-Meteo en direct. 2) Plan B : weather.json copié sur le même site
+//    (mis à jour par GitHub Actions) si l'iPad n'arrive pas à joindre l'API.
+function loadWeather() {
+  getJSON(weatherUrl(),
+    function (data) { renderWeather(data, "en direct"); },
+    function () {
+      getJSON("weather.json?t=" + new Date().getTime(),
+        function (data) { renderWeather(data, "relais"); },
+        weatherFailed);
+    });
+}
+
+/* ---------- Démarrage ---------- */
+tickClock();
+tickRace();
+loadWeather();
+setInterval(function () { tickClock(); tickRace(); }, 1000);
+setInterval(loadWeather, CONFIG.weatherEveryMin * 60 * 1000);
+setTimeout(function () { window.location.reload(); }, CONFIG.reloadEveryHours * 3600 * 1000);
+</script>
+</body>
+</html>
