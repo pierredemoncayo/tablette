@@ -1,1 +1,56 @@
-{}
+{
+ "date": "29/11/2026",
+ "heure": "19:30",
+ "kpi": {
+  "CLI": {
+   "n": "524",
+   "s": "emplacements avec du CLI",
+   "p": "37,4 %"
+  },
+  "RES": {
+   "n": "1064",
+   "s": "emplacements avec du RES",
+   "p": "75,9 %"
+  },
+  "Réf RES": {
+   "n": "3285",
+   "s": "articles différents en RES · 3087 sur le plan",
+   "p": "94 %"
+  },
+  "EPE libres": {
+   "n": "264",
+   "s": "sur 1139 à l'intérieur",
+   "p": "23,2 %"
+  },
+  "Occupé intérieur": {
+   "n": "77 %",
+   "s": "875 / 1139 emplacements",
+   "p": "76,8 %"
+  },
+  "Occupé extérieur": {
+   "n": "43 %",
+   "s": "160 / 372 · 212 libres",
+   "p": "43 %"
+  },
+  "Inventaire": {
+   "n": "91,1 %",
+   "s": "fait · 82 listes à faire",
+   "p": "91,1 %"
+  },
+  "Erreur inventaire": {
+   "n": "11,6 %",
+   "s": "fiabilité moyenne 88,4 % · 707 listes comptées",
+   "p": "11,6 %"
+  },
+  "Anomalies": {
+   "n": "1047",
+   "s": "tous types confondus",
+   "p": ""
+  },
+  "Dormants": {
+   "n": "240",
+   "s": "articles sans mouvement ni vente sur 3 mois",
+   "p": "4,9 %"
+  }
+ }
+}
