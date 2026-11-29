@@ -642,6 +642,21 @@ function parseDay(s) {
   return new Date(+p[0], +p[1] - 1, +p[2]);
 }
 
+/* ---------- Mémoire : dernière météo / derniers chiffres reçus ----------
+   Le partage de connexion de l'iPhone coupe souvent : on garde la dernière
+   réponse dans l'iPad et on l'affiche tant qu'Internet manque. */
+function memSave(key, data) {
+  try { localStorage.setItem("tab-" + key, JSON.stringify({ t: new Date().getTime(), d: data })); } catch (e) {}
+}
+function memLoad(key, maxHours) {
+  try {
+    var m = JSON.parse(localStorage.getItem("tab-" + key) || "null");
+    if (m && m.d && new Date().getTime() - m.t < maxHours * 3600 * 1000) return m;
+  } catch (e) {}
+  return null;
+}
+function hhmm(t) { var d = new Date(t); return pad(d.getHours()) + "h" + pad(d.getMinutes()); }
+
 function renderWeather(data, source) {
   var c = data.current_weather;
   var d = data.daily;
@@ -664,18 +679,27 @@ function renderWeather(data, source) {
   }
   html += '</div>';
   $("weather").innerHTML = html;
-  var n = new Date();
-  $("updated").innerHTML = "Météo " + source + " · " + pad(n.getHours()) + "h" + pad(n.getMinutes());
+  $("updated").innerHTML = "Météo " + source + " · " + hhmm(new Date().getTime());
+}
+var wxShownAt = 0;   // heure de la météo affichée (0 = rien)
+function renderCachedWeather() {
+  var m = memLoad("wx", 36);
+  if (!m) return false;
+  renderWeather(m.d, "");
+  wxShownAt = m.t;
+  $("updated").innerHTML = "Météo de " + hhmm(m.t) + " (mémoire)";
+  return true;
 }
 
 // Réseau instable : nouvel essai dans 1 min, puis 2, 4, 8… (15 min au plus), au lieu d'attendre 30 min.
 var wxRetry = 1, wxTimer = null;
 function weatherFailed(why) {
   // On garde la dernière météo affichée si on en avait une
-  if ($("weather").innerHTML.indexOf("wx-head") === -1) {
+  if (!wxShownAt && !renderCachedWeather()) {
     $("weather").innerHTML = '<div class="wx-msg">Météo indisponible<br><small>' + (why || "") + '</small></div>';
   }
-  $("updated").innerHTML = "Météo : " + (why || "échec") + " · nouvel essai dans " + wxRetry + " min";
+  $("updated").innerHTML = (wxShownAt ? "Hors connexion · météo de " + hhmm(wxShownAt) : "Météo : " + (why || "échec")) +
+    " · nouvel essai dans " + wxRetry + " min";
   if (wxTimer) clearTimeout(wxTimer);
   wxTimer = setTimeout(loadWeather, wxRetry * 60 * 1000);
   wxRetry = Math.min(wxRetry * 2, 15);
@@ -684,7 +708,7 @@ function weatherFailed(why) {
 // 1) API Open-Meteo en direct. 2) Plan B : weather.json copié sur le même site.
 function loadWeather() {
   getJSON(weatherUrl(),
-    function (data) { wxRetry = 1; renderWeather(data, "en direct"); },
+    function (data) { wxRetry = 1; memSave("wx", data); wxShownAt = new Date().getTime(); renderWeather(data, "en direct"); },
     weatherFailed);
 }
 
@@ -780,7 +804,7 @@ var kpiLoaded = false;
 var kpiTimer = null;
 function loadKpi() {
   getJSON("kpi.json?t=" + new Date().getTime(),
-    function (data) { kpiLoaded = true; renderKpi(data); },
+    function (data) { kpiLoaded = true; memSave("kpi", data); renderKpi(data); },
     function (why) {
       if (!kpiLoaded) kpiMsg("Chiffres indisponibles", (why || "") + " · nouvel essai dans 1 min");
       if (kpiTimer) clearTimeout(kpiTimer);
@@ -805,6 +829,9 @@ initRace();
 paintScene(new Date());
 tickClock();
 tickRace();
+renderCachedWeather();
+var kpiMem = memLoad("kpi", 24 * 30);
+if (kpiMem) { kpiLoaded = true; renderKpi(kpiMem.d); }
 loadWeather();
 setInterval(function () { tickClock(); tickRace(); }, 1000);
 setInterval(loadWeather, CONFIG.weatherEveryMin * 60 * 1000);
