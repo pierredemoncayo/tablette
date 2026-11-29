@@ -8,124 +8,206 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dashboard">
-<link href="https://fonts.googleapis.com/css?family=Rajdhani:400,500,600,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css?family=Fredoka+One|Nunito:700,800,900&display=swap" rel="stylesheet">
 <style>
-/* Pas de variables CSS, pas de grid : compatible Safari iOS 9 */
+/* ============================================================
+   Style cartoon — compatible Safari iOS 9 :
+   pas de variables CSS, pas de grid, pas de "gap", préfixes -webkit-
+   Encre (contours) : #1b1630
+   ============================================================ */
 html, body {
   margin: 0; padding: 0; height: 100%;
-  background: #000; color: #c9ced6;
-  font-family: "Rajdhani", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: #1b1630; color: #1b1630;
+  font-family: "Nunito", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 800;
   -webkit-font-smoothing: antialiased;
   -webkit-user-select: none; user-select: none;
   overflow: hidden;
 }
 body {
-  background: #000;
-  background-image: -webkit-radial-gradient(50% 0%, ellipse, #1a0004 0%, #000 60%);
-  background-image: radial-gradient(ellipse at 50% 0%, #1a0004 0%, #000 60%);
+  /* petits points en fond, façon papier BD */
+  background-color: #1b1630;
+  background-image: -webkit-radial-gradient(#2c2550 1.5px, transparent 1.6px);
+  background-image: radial-gradient(#2c2550 1.5px, transparent 1.6px);
+  background-size: 22px 22px;
 }
+.fred { font-family: "Fredoka One", "Nunito", "Helvetica Neue", sans-serif; font-weight: 400; }
+
 .page {
   position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-  padding: 3vh 4vw;
+  padding: 16px 18px 24px;
   display: -webkit-flex; display: flex;
   -webkit-flex-direction: column; flex-direction: column;
-  -webkit-justify-content: space-between; justify-content: space-between;
 }
-.label {
-  font-size: 2.2vh; font-weight: 600; letter-spacing: 0.5vh;
-  text-transform: uppercase; color: #6d737c;
+.standalone .page { padding-top: 26px; }   /* sous la barre d'état iOS */
+
+.row { display: -webkit-flex; display: flex; }
+.row.top { -webkit-flex: 1.65; flex: 1.65; margin-bottom: 22px; }
+.row.bottom { -webkit-flex: 1; flex: 1; }
+
+.card {
+  position: relative; overflow: hidden;
+  border: 4px solid #1b1630;
+  border-radius: 30px;
+  box-shadow: 0 8px 0 #0e0b1c;
 }
 
-/* --- Horloge (argent) --- */
-.top { text-align: center; }
+/* --- Carte horloge + paysage --- */
+.clock-card { -webkit-flex: 1.55; flex: 1.55; margin-right: 18px; }
+.sky { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+.sky.day   { background: #7fd3ff; background-image: -webkit-linear-gradient(top, #6cc8ff, #c9efff); background-image: linear-gradient(#6cc8ff, #c9efff); }
+.sky.dusk  { background: #ff9d6c; background-image: -webkit-linear-gradient(top, #8a6cff, #ff8f6b 55%, #ffd37a); background-image: linear-gradient(#8a6cff, #ff8f6b 55%, #ffd37a); }
+.sky.night { background: #232661; background-image: -webkit-linear-gradient(top, #141640, #33378a); background-image: linear-gradient(#141640, #33378a); }
+.scene { position: absolute; left: 0; right: 0; bottom: 0; height: 44%; }
+.scene svg, .stars svg { display: block; width: 100%; height: 100%; }
+.stars { position: absolute; top: 0; left: 0; right: 0; height: 60%; }
+
+.pill {
+  display: inline-block;
+  background: #fff; border: 3px solid #1b1630; border-radius: 40px;
+  padding: 3px 16px 4px; font-size: 17px; font-weight: 900;
+  letter-spacing: 2px; text-transform: uppercase;
+  box-shadow: 0 4px 0 #1b1630;
+}
+.clock-top { position: absolute; top: 18px; left: 22px; }
+.clock-box { position: relative; text-align: center; padding-top: 44px; }
 .clock {
-  font-size: 24vh; line-height: 1; font-weight: 600; letter-spacing: 0.5vh;
-  color: #e8ebef;
-  text-shadow: 0 0 1vh rgba(255,255,255,0.35), 0 0 4vh rgba(200,210,225,0.25);
+  font-size: 150px; line-height: 1; color: #fff;
+  text-shadow:
+    -4px -4px 0 #1b1630, 4px -4px 0 #1b1630, -4px 4px 0 #1b1630, 4px 4px 0 #1b1630,
+    0 -4px 0 #1b1630, 0 4px 0 #1b1630, -4px 0 0 #1b1630, 4px 0 0 #1b1630,
+    0 11px 0 #1b1630;
 }
-.clock .sec { font-size: 9vh; color: #8a9099; text-shadow: none; margin-left: 1vh; }
+.clock .sec { font-size: 52px; margin-left: 8px; color: #ffcf3f; }
 .date {
-  font-size: 4.2vh; font-weight: 500; letter-spacing: 0.4vh;
-  color: #a7adb6; text-transform: capitalize; margin-top: 1vh;
+  display: inline-block; margin-top: 12px;
+  font-size: 23px; font-weight: 900; text-transform: capitalize;
+  background: #ffcf3f; border: 3px solid #1b1630; border-radius: 40px;
+  padding: 4px 20px 5px; box-shadow: 0 4px 0 #1b1630;
 }
 
-/* --- Chrono triathlon (rouge néon) --- */
-.race {
-  text-align: center;
-  border-top: 1px solid #2a0a0e; border-bottom: 1px solid #2a0a0e;
-  padding: 2.5vh 0;
+/* --- Carte météo --- */
+.wx-card { -webkit-flex: 1; flex: 1; background: #fff6e0; padding: 16px 18px 12px; }
+.wx-head { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.wx-big { width: 150px; height: 125px; margin: -4px 4px 0 -8px; }
+.wx-big svg, .mini svg { display: block; width: 100%; height: 100%; }
+.temp { font-size: 84px; line-height: 0.9; }
+.temp sup { font-size: 44px; vertical-align: top; position: relative; top: 4px; }
+.desc { font-size: 22px; font-weight: 900; margin-top: 4px; }
+.chips { margin-top: 8px; }
+.chip {
+  display: inline-block; margin: 0 6px 6px 0;
+  background: #fff; border: 3px solid #1b1630; border-radius: 30px;
+  padding: 2px 11px 3px; font-size: 15px; font-weight: 900;
 }
-.race .label { color: #a3202e; }
-.countdown {
+.chip.cold { background: #bfe6ff; }
+.chip.hot { background: #ffc2b5; }
+.days {
   display: -webkit-flex; display: flex;
-  -webkit-justify-content: center; justify-content: center;
-  margin-top: 1.5vh;
+  -webkit-justify-content: space-between; justify-content: space-between;
+  margin-top: 10px;
 }
-.unit { margin: 0 2.2vw; min-width: 12vw; }
-.unit .n {
-  display: block;
-  font-size: 13vh; line-height: 1; font-weight: 700;
-  color: #ff1f3d;
-  text-shadow: 0 0 0.8vh #ff1f3d, 0 0 3vh rgba(255,31,61,0.7), 0 0 7vh rgba(255,31,61,0.4);
+.day .d { margin-top: 4px; }
+.day {
+  -webkit-flex: 1; flex: 1; text-align: center; margin: 0 4px;
+  background: #fff; border: 3px solid #1b1630; border-radius: 20px;
+  padding: 4px 0 6px; box-shadow: 0 4px 0 #1b1630;
 }
-.unit .u { font-size: 2.2vh; letter-spacing: 0.4vh; color: #8a1a26; text-transform: uppercase; }
-.race-done {
-  font-size: 7vh; font-weight: 700; color: #ff1f3d; margin-top: 1.5vh;
-  text-shadow: 0 0 1vh #ff1f3d, 0 0 4vh rgba(255,31,61,0.6);
-}
-.race-sub { font-size: 2.6vh; color: #7a7f87; margin-top: 1vh; letter-spacing: 0.2vh; }
+.day .d { font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+.mini { width: 92px; height: 76px; margin: 4px auto; }
+.day .r { font-size: 17px; font-weight: 900; }
+.day .r span { color: #8d86a8; }
+.wx-msg { font-size: 22px; padding: 30px 0; text-align: center; }
+.updated { font-size: 12px; font-weight: 800; color: #9d97b5; text-align: right; position: absolute; right: 18px; bottom: 6px; }
 
-/* --- Météo --- */
-.weather {
+/* --- Carte triathlon --- */
+.race-card {
+  -webkit-flex: 1; flex: 1; background: #ff4d5e;
   display: -webkit-flex; display: flex;
   -webkit-align-items: center; align-items: center;
-  -webkit-justify-content: space-between; justify-content: space-between;
+  padding: 0 22px;
 }
-.now { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
-.now .icon { font-size: 9vh; margin-right: 2vw; }
-.now .t { font-size: 10vh; font-weight: 600; color: #e8ebef; line-height: 1; }
-.now .desc { font-size: 3vh; color: #a7adb6; }
-.now .minmax { font-size: 2.6vh; color: #6d737c; margin-top: 0.4vh; }
-.days { display: -webkit-flex; display: flex; }
-.day { text-align: center; margin-left: 3vw; }
-.day .d { font-size: 2.4vh; color: #6d737c; text-transform: uppercase; letter-spacing: 0.3vh; }
-.day .i { font-size: 4.5vh; margin: 0.5vh 0; }
-.day .r { font-size: 2.8vh; color: #c9ced6; }
-.day .r span { color: #6d737c; }
-.wx-msg { font-size: 3vh; color: #6d737c; }
-.updated { font-size: 1.8vh; color: #3d4148; text-align: right; margin-top: 0.6vh; }
+.race-left { width: 270px; }
+.race-title { font-size: 30px; line-height: 1.05; color: #fff;
+  text-shadow: -3px -3px 0 #1b1630, 3px -3px 0 #1b1630, -3px 3px 0 #1b1630, 3px 3px 0 #1b1630, 0 5px 0 #1b1630; }
+.race-sub { font-size: 17px; font-weight: 900; color: #1b1630; margin-top: 8px; }
+.sports { margin-top: 12px; }
+.sport {
+  display: inline-block; width: 58px; height: 58px; margin-right: 8px;
+  background: #fff; border: 3px solid #1b1630; border-radius: 50%;
+  box-shadow: 0 4px 0 #1b1630; vertical-align: top;
+}
+.sport svg { display: block; width: 100%; height: 100%; }
+.countdown {
+  -webkit-flex: 1; flex: 1;
+  display: -webkit-flex; display: flex;
+  -webkit-justify-content: flex-end; justify-content: flex-end;
+}
+.unit {
+  width: 138px; margin-left: 14px; text-align: center;
+  background: #fff; border: 4px solid #1b1630; border-radius: 26px;
+  box-shadow: 0 7px 0 #1b1630; padding: 8px 0 6px;
+}
+.unit .n { display: block; font-size: 76px; line-height: 1; color: #1b1630; }
+.unit.big .n { color: #ff4d5e; }
+.unit .u { font-size: 15px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #6b6488; }
+.race-done { -webkit-flex: 1; flex: 1; text-align: right; font-size: 54px; color: #fff;
+  text-shadow: -3px -3px 0 #1b1630, 3px -3px 0 #1b1630, -3px 3px 0 #1b1630, 3px 3px 0 #1b1630, 0 6px 0 #1b1630; }
 
-/* Lancé depuis l'écran d'accueil : la barre d'état iOS (heure, batterie, 20 px)
-   reste par-dessus la page, on décale le contenu pour qu'elle ne le chevauche pas */
-.standalone .page { padding-top: 28px; }
+/* --- Petites animations (légères pour l'iPad 3) --- */
+@-webkit-keyframes bob { 0%, 100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-7px); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@-webkit-keyframes drift { 0% { -webkit-transform: translateX(-12%); } 100% { -webkit-transform: translateX(112%); } }
+@keyframes drift { 0% { transform: translateX(-12%); } 100% { transform: translateX(112%); } }
+.bob { -webkit-animation: bob 4s ease-in-out infinite; animation: bob 4s ease-in-out infinite; }
+.drift {
+  position: absolute; top: 20%; left: -18%; width: 120px; height: 70px;
+  -webkit-animation: drift 70s linear infinite; animation: drift 70s linear infinite;
+}
+.drift svg { display: block; width: 100%; height: 100%; }
 
 /* Portrait */
 @media (orientation: portrait) {
-  .clock { font-size: 15vh; }
-  .unit .n { font-size: 8vh; }
-  .weather { -webkit-flex-direction: column; flex-direction: column; }
-  .days { margin-top: 3vh; }
-  .day:first-child { margin-left: 0; }
+  .row.top { -webkit-flex-direction: column; flex-direction: column; -webkit-flex: 3; flex: 3; }
+  .clock-card { margin: 0 0 18px 0; }
+  .race-card { -webkit-flex-direction: column; flex-direction: column; -webkit-justify-content: center; justify-content: center; }
+  .race-left { width: auto; text-align: center; margin-bottom: 12px; }
+  .unit { width: 120px; margin: 0 6px; }
+  .unit .n { font-size: 60px; }
 }
 </style>
 </head>
 <body>
 <div class="page">
 
-  <div class="top">
-    <div class="label">Mougins</div>
-    <div class="clock"><span id="hm">--:--</span><span class="sec" id="ss">--</span></div>
-    <div class="date" id="date">&nbsp;</div>
+  <div class="row top">
+    <div class="card clock-card">
+      <div class="sky day" id="sky"></div>
+      <div class="stars" id="stars"></div>
+      <div class="drift" id="drift"></div>
+      <div class="scene" id="scene"></div>
+      <div class="clock-top"><span class="pill">Mougins</span></div>
+      <div class="clock-box">
+        <div class="clock fred"><span id="hm">--:--</span><span class="sec" id="ss">--</span></div>
+        <div class="date" id="date">&nbsp;</div>
+      </div>
+    </div>
+
+    <div class="card wx-card">
+      <div id="weather"><div class="wx-msg">Chargement de la météo…</div></div>
+      <div class="updated" id="updated"></div>
+    </div>
   </div>
 
-  <div class="race">
-    <div class="label" id="race-name">Triathlon de Cannes</div>
-    <div id="race-body"></div>
-  </div>
-
-  <div>
-    <div class="weather" id="weather"><div class="wx-msg">Chargement de la météo…</div></div>
-    <div class="updated" id="updated"></div>
+  <div class="row bottom">
+    <div class="card race-card">
+      <div class="race-left">
+        <div class="race-title fred" id="race-name">Triathlon de Cannes</div>
+        <div class="race-sub" id="race-sub"></div>
+        <div class="sports" id="sports"></div>
+      </div>
+      <div class="countdown" id="race-body"></div>
+    </div>
   </div>
 
 </div>
@@ -140,12 +222,13 @@ var CONFIG = {
   lat: 43.6000,
   lon: 6.9950,
   // Date de la course, heure locale : année, mois (1-12), jour, heure, minute
-  // (on évite new Date("2026-04-26T08:00") : iOS 9 le lit en UTC)
-  race: { name: "Triathlon de Cannes · format M", y: 2027, m: 4, d: 25, h: 8, mi: 0 },
+  // (on évite new Date("2027-04-25T08:00") : iOS 9 le lit en UTC)
+  race: { name: "Triathlon<br>de Cannes", format: "Format M", y: 2027, m: 4, d: 25, h: 8, mi: 0 },
   weatherEveryMin: 30,
   reloadEveryHours: 6   // rechargement complet : évite les fuites mémoire sur un vieil iPad
 };
 
+var INK = "#1b1630";
 var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 var JOURS_COURTS = ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"];
 var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
@@ -153,6 +236,242 @@ var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
 
 function pad(n) { return n < 10 ? "0" + n : "" + n; }
 function $(id) { return document.getElementById(id); }
+function svg(viewBox, body, extra) {
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + viewBox + '" ' + (extra || "") + '>' + body + '</svg>';
+}
+
+/* ============================================================
+   DESSINS (SVG fait main, style cartoon : aplats + contour épais)
+   ============================================================ */
+var S = 'stroke="' + INK + '" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+
+function face(x, y, k, mood) {
+  // yeux + bouche + joues. mood : "happy", "sad", "sleep"
+  var e = 4 * k, h = "";
+  if (mood === "sleep") {
+    h += '<path d="M' + (x - 11 * k) + ',' + y + ' q' + (4 * k) + ',' + (4 * k) + ' ' + (8 * k) + ',0" fill="none" ' + S + ' stroke-width="' + (3 * k) + '"/>';
+    h += '<path d="M' + (x + 3 * k) + ',' + y + ' q' + (4 * k) + ',' + (4 * k) + ' ' + (8 * k) + ',0" fill="none" ' + S + ' stroke-width="' + (3 * k) + '"/>';
+  } else {
+    h += '<ellipse cx="' + (x - 8 * k) + '" cy="' + y + '" rx="' + (e * 0.75) + '" ry="' + e + '" fill="' + INK + '"/>';
+    h += '<ellipse cx="' + (x + 8 * k) + '" cy="' + y + '" rx="' + (e * 0.75) + '" ry="' + e + '" fill="' + INK + '"/>';
+    h += '<circle cx="' + (x - 7 * k) + '" cy="' + (y - 1.5 * k) + '" r="' + (1.2 * k) + '" fill="#fff"/>';
+    h += '<circle cx="' + (x + 9 * k) + '" cy="' + (y - 1.5 * k) + '" r="' + (1.2 * k) + '" fill="#fff"/>';
+  }
+  h += '<circle cx="' + (x - 15 * k) + '" cy="' + (y + 7 * k) + '" r="' + (3.5 * k) + '" fill="#ff8fa3" opacity="0.8"/>';
+  h += '<circle cx="' + (x + 15 * k) + '" cy="' + (y + 7 * k) + '" r="' + (3.5 * k) + '" fill="#ff8fa3" opacity="0.8"/>';
+  if (mood === "sad") {
+    h += '<path d="M' + (x - 5 * k) + ',' + (y + 11 * k) + ' q' + (5 * k) + ',' + (-5 * k) + ' ' + (10 * k) + ',0" fill="none" ' + S + ' stroke-width="' + (3 * k) + '"/>';
+  } else {
+    h += '<path d="M' + (x - 6 * k) + ',' + (y + 7 * k) + ' q' + (6 * k) + ',' + (7 * k) + ' ' + (12 * k) + ',0" fill="none" ' + S + ' stroke-width="' + (3 * k) + '"/>';
+  }
+  return h;
+}
+
+function sunShape(cx, cy, r, withFace) {
+  var h = '', i, a, x1, y1, x2, y2;
+  for (i = 0; i < 8; i++) {
+    a = i * Math.PI / 4;
+    x1 = cx + Math.cos(a) * (r + 7); y1 = cy + Math.sin(a) * (r + 7);
+    x2 = cx + Math.cos(a) * (r + 17); y2 = cy + Math.sin(a) * (r + 17);
+    h += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" ' + S + ' stroke="#ff9f1c" stroke-width="6"/>';
+  }
+  h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#ffcf3f" ' + S + '/>';
+  h += '<path d="M' + (cx - r * 0.55) + ',' + (cy - r * 0.45) + ' q' + (r * 0.25) + ',' + (-r * 0.3) + ' ' + (r * 0.6) + ',' + (-r * 0.35) + '" fill="none" stroke="#fff3b0" stroke-width="5" stroke-linecap="round"/>';
+  if (withFace) h += face(cx, cy + 2, r / 22, "happy");
+  return h;
+}
+
+function moonShape(cx, cy, r) {
+  var h = '<path d="M' + (cx + r * 0.2) + ',' + (cy - r) +
+    ' A' + r + ',' + r + ' 0 1 0 ' + (cx + r) + ',' + (cy + r * 0.45) +
+    ' A' + (r * 0.8) + ',' + (r * 0.8) + ' 0 0 1 ' + (cx + r * 0.2) + ',' + (cy - r) + ' Z" fill="#ffe38a" ' + S + '/>';
+  h += face(cx - r * 0.25, cy + r * 0.1, r / 26, "sleep");
+  return h;
+}
+
+// nuage : boîte 0..100 x 0..60, placé en (x,y) avec un facteur k
+function cloudShape(x, y, k, fill, mood) {
+  var h = '<g transform="translate(' + x + ',' + y + ') scale(' + k + ')">';
+  h += '<path d="M20,58 C8,58 2,50 2,42 C2,33 9,27 18,27 C20,14 31,6 44,6 C56,6 65,13 68,23 C71,22 74,21 77,21 C89,21 98,30 98,41 C98,51 90,58 80,58 Z" fill="' + fill + '" stroke="' + INK + '" stroke-width="' + (4 / k) + '" stroke-linejoin="round"/>';
+  h += '<path d="M28,24 C31,16 38,12 45,12" fill="none" stroke="#fff" stroke-width="' + (4 / k) + '" stroke-linecap="round" opacity="0.9"/>';
+  h += '</g>';
+  if (mood) h += face(x + 52 * k, y + 38 * k, k * 0.95, mood);
+  return h;
+}
+
+function drops(x, y, n, color) {
+  var h = '', i;
+  for (i = 0; i < n; i++) {
+    var dx = x + i * 20, dy = y + (i % 2) * 9;
+    h += '<path d="M' + dx + ',' + dy + ' C' + (dx - 4) + ',' + (dy + 6) + ' ' + (dx - 6) + ',' + (dy + 9) + ' ' + (dx - 6) + ',' + (dy + 12) +
+         ' A6,6 0 0 0 ' + (dx + 6) + ',' + (dy + 12) + ' C' + (dx + 6) + ',' + (dy + 9) + ' ' + (dx + 4) + ',' + (dy + 6) + ' ' + dx + ',' + dy + ' Z" fill="' + color + '" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>';
+  }
+  return h;
+}
+function flakes(x, y, n) {
+  var h = '', i;
+  for (i = 0; i < n; i++) {
+    var fx = x + i * 20, fy = y + (i % 2) * 10;
+    h += '<g stroke="' + INK + '" stroke-width="3" stroke-linecap="round">' +
+         '<line x1="' + (fx - 7) + '" y1="' + fy + '" x2="' + (fx + 7) + '" y2="' + fy + '"/>' +
+         '<line x1="' + (fx - 4) + '" y1="' + (fy - 6) + '" x2="' + (fx + 4) + '" y2="' + (fy + 6) + '"/>' +
+         '<line x1="' + (fx + 4) + '" y1="' + (fy - 6) + '" x2="' + (fx - 4) + '" y2="' + (fy + 6) + '"/></g>' +
+         '<circle cx="' + fx + '" cy="' + fy + '" r="3" fill="#fff" stroke="' + INK + '" stroke-width="2"/>';
+  }
+  return h;
+}
+function bolt(x, y) {
+  return '<path d="M' + x + ',' + y + ' l16,0 l-7,13 l10,0 l-24,30 l7,-20 l-9,0 Z" fill="#ffcf3f" ' + S + ' stroke-width="3"/>';
+}
+function fogLines(x, y) {
+  return '<g stroke="' + INK + '" stroke-width="3" stroke-linecap="round" fill="none">' +
+    '<line x1="' + x + '" y1="' + y + '" x2="' + (x + 60) + '" y2="' + y + '"/>' +
+    '<line x1="' + (x + 14) + '" y1="' + (y + 11) + '" x2="' + (x + 76) + '" y2="' + (y + 11) + '"/></g>';
+}
+
+// Icône météo complète (viewBox 120x100) à partir du code WMO d'Open-Meteo
+function wxIcon(code, isDay) {
+  var b = '';
+  var body = function (small) { return isDay ? sunShape(small ? 38 : 60, small ? 34 : 50, small ? 18 : 28, !small) : moonShape(small ? 40 : 60, small ? 36 : 50, small ? 18 : 28); };
+  if (code === 0) { b = body(false); }
+  else if (code === 1 || code === 2) { b = body(true) + cloudShape(30, 38, 0.82, "#fff", code === 2 ? "happy" : null); }
+  else if (code === 3) { b = cloudShape(8, 14, 0.62, "#c9c3dd") + cloudShape(22, 32, 0.88, "#fff", "happy"); }
+  else if (code === 45 || code === 48) { b = cloudShape(16, 14, 0.85, "#e4e0ef", "sleep") + fogLines(22, 76); }
+  else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) { b = cloudShape(12, 6, 0.95, "#e8f1ff", "sad") + drops(34, 70, 3, "#4fb3ff"); }
+  else if ((code >= 71 && code <= 77) || code === 85 || code === 86) { b = cloudShape(12, 6, 0.95, "#fff", "happy") + flakes(36, 76, 3); }
+  else if (code >= 95) { b = cloudShape(12, 4, 0.95, "#8e88a8", "sad") + bolt(52, 56) + drops(30, 70, 1, "#4fb3ff") + drops(88, 66, 1, "#4fb3ff"); }
+  else { b = cloudShape(12, 20, 0.95, "#fff", "happy"); }
+  return svg("0 0 120 100", b);
+}
+
+function wxText(code) {
+  if (code === 0) return "Grand soleil";
+  if (code === 1) return "Plutôt beau";
+  if (code === 2) return "Quelques nuages";
+  if (code === 3) return "Couvert";
+  if (code === 45 || code === 48) return "Brouillard";
+  if (code >= 51 && code <= 57) return "Bruine";
+  if (code >= 61 && code <= 67) return "Pluie";
+  if (code >= 71 && code <= 77) return "Neige";
+  if (code >= 80 && code <= 82) return "Averses";
+  if (code === 85 || code === 86) return "Averses de neige";
+  if (code >= 95) return "Orage";
+  return "—";
+}
+
+// Paysage de Mougins : mer, collines, village perché, cyprès, palmier
+function sceneSvg(period) {
+  var night = period === "night";
+  var sea = night ? "#2a4f9e" : "#2f9be8";
+  var far = night ? "#3d5e6b" : (period === "dusk" ? "#6e9e6a" : "#5bb37a");
+  var near = night ? "#2f5a45" : (period === "dusk" ? "#77a85a" : "#7ccf6b");
+  var wall = night ? "#c9b9a0" : "#ffe7c2";
+  var roof = night ? "#a2493a" : "#ef6a45";
+  var win = night ? "#ffd84d" : "#5b4a7a";
+  var cyp = night ? "#1d3b2c" : "#2f7d4a";
+  var b = '';
+  // collines du fond
+  b += '<path d="M-10,110 C60,72 120,76 180,98 C240,62 330,58 400,92 C460,70 540,72 610,100 L610,230 L-10,230 Z" fill="' + far + '" ' + S + '/>';
+  // mer + reflets (devant les collines du fond)
+  b += '<rect x="-10" y="116" width="620" height="90" fill="' + sea + '" ' + S + '/>';
+  b += '<path d="M30,138 h30 M420,132 h28 M540,142 h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>';
+  // petit voilier
+  b += '<g transform="translate(452,98)"><path d="M0,22 h40 l-6,9 h-28 Z" fill="#fff" ' + S + ' stroke-width="3"/>' +
+       '<path d="M20,20 V-6 L36,18 Z" fill="#ff4d5e" ' + S + ' stroke-width="3"/></g>';
+  // colline du village (devant)
+  b += '<path d="M-10,180 C70,150 130,104 230,92 C320,82 380,120 430,150 C490,170 560,160 610,150 L610,230 L-10,230 Z" fill="' + near + '" ' + S + '/>';
+  // village perché : maisons
+  var houses = [[170, 98, 34, 26], [204, 88, 30, 30], [262, 86, 34, 28], [296, 96, 30, 24]];
+  var i, hx, hy, hw, hh;
+  for (i = 0; i < houses.length; i++) {
+    hx = houses[i][0]; hy = houses[i][1]; hw = houses[i][2]; hh = houses[i][3];
+    b += '<rect x="' + hx + '" y="' + hy + '" width="' + hw + '" height="' + hh + '" fill="' + wall + '" ' + S + ' stroke-width="3"/>';
+    b += '<path d="M' + (hx - 4) + ',' + hy + ' L' + (hx + hw / 2) + ',' + (hy - 12) + ' L' + (hx + hw + 4) + ',' + hy + ' Z" fill="' + roof + '" ' + S + ' stroke-width="3"/>';
+    b += '<rect x="' + (hx + hw / 2 - 5) + '" y="' + (hy + 7) + '" width="10" height="10" rx="2" fill="' + win + '" stroke="' + INK + '" stroke-width="2"/>';
+  }
+  // clocher de l'église
+  b += '<rect x="236" y="52" width="24" height="62" fill="' + wall + '" ' + S + ' stroke-width="3"/>';
+  b += '<path d="M232,52 L248,30 L264,52 Z" fill="' + roof + '" ' + S + ' stroke-width="3"/>';
+  b += '<path d="M243,66 a5,5 0 0 1 10,0 v8 h-10 Z" fill="' + win + '" stroke="' + INK + '" stroke-width="2"/>';
+  // cyprès
+  var cy = [[140, 112, 46], [340, 104, 54], [372, 118, 40]];
+  for (i = 0; i < cy.length; i++) {
+    b += '<ellipse cx="' + cy[i][0] + '" cy="' + (cy[i][1] - cy[i][2] / 2) + '" rx="9" ry="' + (cy[i][2] / 2) + '" fill="' + cyp + '" ' + S + ' stroke-width="3"/>';
+  }
+  // palmier
+  b += '<path d="M520,182 C516,160 518,140 526,118" fill="none" stroke="' + INK + '" stroke-width="10" stroke-linecap="round"/>';
+  b += '<path d="M520,182 C516,160 518,140 526,118" fill="none" stroke="#b27a4b" stroke-width="5" stroke-linecap="round"/>';
+  b += '<g fill="' + (night ? "#2c6b45" : "#3fae5e") + '" ' + S + ' stroke-width="3">' +
+       '<path d="M526,118 C510,104 492,106 482,116 C498,112 512,114 526,118 Z"/>' +
+       '<path d="M526,118 C540,102 560,104 570,114 C552,110 538,112 526,118 Z"/>' +
+       '<path d="M526,118 C518,98 524,86 534,82 C530,96 530,106 526,118 Z"/>' +
+       '<path d="M526,118 C546,118 556,128 558,140 C548,130 538,124 526,118 Z"/>' +
+       '<path d="M526,118 C508,120 498,132 496,142 C506,132 516,124 526,118 Z"/></g>';
+  return svg("0 0 600 200", b, 'preserveAspectRatio="xMidYMax slice"');
+}
+
+function starsSvg() {
+  var pts = [[60, 40], [140, 90], [230, 30], [330, 70], [420, 28], [520, 80], [570, 36], [280, 110], [90, 120]];
+  var b = '', i;
+  for (i = 0; i < pts.length; i++) {
+    var x = pts[i][0], y = pts[i][1], r = (i % 3 === 0) ? 7 : 4;
+    b += '<path d="M' + x + ',' + (y - r) + ' Q' + x + ',' + y + ' ' + (x + r) + ',' + y + ' Q' + x + ',' + y + ' ' + x + ',' + (y + r) +
+         ' Q' + x + ',' + y + ' ' + (x - r) + ',' + y + ' Q' + x + ',' + y + ' ' + x + ',' + (y - r) + ' Z" fill="#fff6c2"/>';
+  }
+  return svg("0 0 600 140", b, 'preserveAspectRatio="xMidYMid slice"');
+}
+
+// Pictos triathlon (viewBox 60x60)
+function swimIcon() {
+  return svg("0 0 60 60",
+    '<path d="M6,38 q6,-6 12,0 t12,0 t12,0 t12,0" fill="none" stroke="#2f9be8" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M6,47 q6,-6 12,0 t12,0 t12,0 t12,0" fill="none" stroke="#2f9be8" stroke-width="4" stroke-linecap="round"/>' +
+    '<circle cx="24" cy="26" r="9" fill="#ffd2a6" ' + S + ' stroke-width="3"/>' +
+    '<path d="M15,25 a9,9 0 0 1 18,0 Z" fill="#ff4d5e" ' + S + ' stroke-width="3"/>' +
+    '<rect x="20" y="26" width="10" height="5" rx="2.5" fill="#4fd1ff" stroke="' + INK + '" stroke-width="2"/>' +
+    '<path d="M33,30 C38,20 44,16 50,18" fill="none" ' + S + ' stroke-width="4"/>');
+}
+function bikeIcon() {
+  return svg("0 0 60 60",
+    '<circle cx="16" cy="38" r="10" fill="none" ' + S + ' stroke-width="3.5"/>' +
+    '<circle cx="44" cy="38" r="10" fill="none" ' + S + ' stroke-width="3.5"/>' +
+    '<path d="M16,38 L25,24 L40,24 L44,38 M25,24 L30,38 L40,24 M23,19 h7 M40,24 L38,17 h6" fill="none" stroke="#ff4d5e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="30" cy="38" r="2.5" fill="' + INK + '"/>');
+}
+function runIcon() {
+  return svg("0 0 60 60",
+    '<path d="M10,40 C10,32 16,30 22,30 L28,22 L34,24 L32,30 C40,31 48,34 50,40 L50,44 L10,44 Z" fill="#ffcf3f" ' + S + ' stroke-width="3"/>' +
+    '<path d="M10,44 h40" ' + S + ' stroke-width="5"/>' +
+    '<path d="M26,30 l4,3 M30,27 l4,3" ' + S + ' stroke-width="2.5"/>' +
+    '<path d="M4,30 h6 M2,36 h6" ' + S + ' stroke-width="3" stroke="#ff4d5e"/>');
+}
+function cloudDrift() {
+  return svg("0 0 100 60", cloudShape(0, 0, 1, "#fff"));
+}
+
+/* ============================================================
+   LOGIQUE
+   ============================================================ */
+var currentPeriod = "";
+var lastIsDay = null;
+
+function periodFor(now) {
+  var h = now.getHours() + now.getMinutes() / 60;
+  var isDay = lastIsDay === null ? (h >= 7.5 && h < 17.5) : lastIsDay;
+  if (!isDay) return "night";
+  if (h < 9 || h >= 16.5) return "dusk";
+  return "day";
+}
+
+function paintScene(now) {
+  var p = periodFor(now);
+  if (p === currentPeriod) return;
+  currentPeriod = p;
+  $("sky").className = "sky " + p;
+  $("scene").innerHTML = sceneSvg(p);
+  $("stars").innerHTML = p === "night" ? starsSvg() : "";
+  $("drift").innerHTML = p === "night" ? "" : cloudDrift();
+}
 
 /* ---------- Horloge + date ---------- */
 function tickClock() {
@@ -161,54 +480,48 @@ function tickClock() {
   $("ss").innerHTML = pad(now.getSeconds());
   $("date").innerHTML = JOURS[now.getDay()] + " " + now.getDate() + " " +
                         MOIS[now.getMonth()] + " " + now.getFullYear();
+  if (now.getSeconds() === 0) paintScene(now);
 }
 
 /* ---------- Chrono course ---------- */
-function unitHtml(n, u) {
-  return '<div class="unit"><span class="n">' + n + '</span><span class="u">' + u + '</span></div>';
+function unitHtml(n, u, cls) {
+  return '<div class="unit ' + (cls || "") + '"><span class="n fred">' + n + '</span><span class="u">' + u + '</span></div>';
 }
+var raceUnits = null;
 function tickRace() {
   var r = CONFIG.race;
   var target = new Date(r.y, r.m - 1, r.d, r.h, r.mi, 0);
   var diff = target.getTime() - new Date().getTime();
-  $("race-name").innerHTML = r.name;
-  var dateTxt = r.d + " " + MOIS[r.m - 1] + " " + r.y + " · " + pad(r.h) + "h" + pad(r.mi);
-
   if (diff <= 0) {
-    $("race-body").innerHTML = '<div class="race-done">Course terminée</div>' +
-      '<div class="race-sub">' + dateTxt + ' — en attente de la prochaine date</div>';
+    $("race-body").innerHTML = '<div class="race-done fred">Course terminée !</div>';
+    raceUnits = null;
     return;
   }
   var s = Math.floor(diff / 1000);
   var j = Math.floor(s / 86400); s -= j * 86400;
   var h = Math.floor(s / 3600);  s -= h * 3600;
   var m = Math.floor(s / 60);    s -= m * 60;
-  $("race-body").innerHTML =
-    '<div class="countdown">' +
-      unitHtml(j, j > 1 ? "jours" : "jour") +
-      unitHtml(pad(h), "heures") +
-      unitHtml(pad(m), "min") +
-      unitHtml(pad(s), "sec") +
-    '</div><div class="race-sub">' + dateTxt + '</div>';
+  if (!raceUnits) {
+    $("race-body").innerHTML =
+      unitHtml(j, j > 1 ? "jours" : "jour", "big") + unitHtml(pad(h), "heures") +
+      unitHtml(pad(m), "min") + unitHtml(pad(s), "sec");
+    raceUnits = $("race-body").getElementsByTagName("span");
+  }
+  // on ne réécrit que les chiffres (plus léger pour l'iPad 3)
+  raceUnits[0].innerHTML = j; raceUnits[1].innerHTML = j > 1 ? "jours" : "jour";
+  raceUnits[2].innerHTML = pad(h);
+  raceUnits[4].innerHTML = pad(m);
+  raceUnits[6].innerHTML = pad(s);
+}
+function initRace() {
+  var r = CONFIG.race;
+  $("race-name").innerHTML = r.name;
+  $("race-sub").innerHTML = r.format + " · " + r.d + " " + MOIS[r.m - 1] + " " + r.y + " · " + pad(r.h) + "h" + pad(r.mi);
+  $("sports").innerHTML = '<span class="sport">' + swimIcon() + '</span><span class="sport">' +
+    bikeIcon() + '</span><span class="sport">' + runIcon() + '</span>';
 }
 
 /* ---------- Météo ---------- */
-// Codes WMO d'Open-Meteo -> [icône, texte]
-function wmo(code) {
-  if (code === 0) return ["☀️", "Ciel dégagé"];
-  if (code === 1) return ["🌤", "Plutôt dégagé"];
-  if (code === 2) return ["⛅️", "Partiellement nuageux"];
-  if (code === 3) return ["☁️", "Couvert"];
-  if (code === 45 || code === 48) return ["🌫", "Brouillard"];
-  if (code >= 51 && code <= 57) return ["🌦", "Bruine"];
-  if (code >= 61 && code <= 67) return ["🌧", "Pluie"];
-  if (code >= 71 && code <= 77) return ["🌨", "Neige"];
-  if (code >= 80 && code <= 82) return ["🌦", "Averses"];
-  if (code === 85 || code === 86) return ["🌨", "Averses de neige"];
-  if (code >= 95) return ["⛈", "Orage"];
-  return ["·", "—"];
-}
-
 function weatherUrl() {
   return "https://api.open-meteo.com/v1/forecast?latitude=" + CONFIG.lat +
     "&longitude=" + CONFIG.lon +
@@ -242,36 +555,38 @@ function parseDay(s) {
 function renderWeather(data, source) {
   var c = data.current_weather;
   var d = data.daily;
-  var w = wmo(c.weathercode);
-  var html = '<div class="now"><div class="icon">' + w[0] + '</div><div>' +
-    '<div class="t">' + Math.round(c.temperature) + '°</div>' +
-    '<div class="desc">' + w[1] + '</div>' +
-    '<div class="minmax">Min ' + Math.round(d.temperature_2m_min[0]) +
-    '° · Max ' + Math.round(d.temperature_2m_max[0]) + '° · Vent ' +
-    Math.round(c.windspeed) + ' km/h</div></div></div><div class="days">';
+  var isDay = c.is_day === undefined ? true : c.is_day === 1;
+  lastIsDay = isDay;
+  currentPeriod = "";           // repeint le paysage (jour / soir / nuit)
+  paintScene(new Date());
+
+  var tmin = Math.round(d.temperature_2m_min[0]), tmax = Math.round(d.temperature_2m_max[0]);
+  var html = '<div class="wx-head"><div class="wx-big bob">' + wxIcon(c.weathercode, isDay) + '</div><div>' +
+    '<div class="temp fred">' + Math.round(c.temperature) + '<sup>°</sup></div>' +
+    '<div class="desc">' + wxText(c.weathercode) + '</div></div></div>' +
+    '<div class="chips"><span class="chip cold">↓ ' + tmin + '°</span><span class="chip hot">↑ ' + tmax +
+    '°</span><span class="chip">Vent ' + Math.round(c.windspeed) + ' km/h</span></div><div class="days">';
   for (var i = 1; i < d.time.length && i < 4; i++) {
-    var wd = wmo(d.weathercode[i]);
     html += '<div class="day"><div class="d">' + JOURS_COURTS[parseDay(d.time[i]).getDay()] +
-      '</div><div class="i">' + wd[0] + '</div><div class="r">' +
+      '</div><div class="mini">' + wxIcon(d.weathercode[i], true) + '</div><div class="r">' +
       Math.round(d.temperature_2m_max[i]) + '° <span>' +
       Math.round(d.temperature_2m_min[i]) + '°</span></div></div>';
   }
   html += '</div>';
   $("weather").innerHTML = html;
   var n = new Date();
-  $("updated").innerHTML = "Météo " + source + " · mise à jour " + pad(n.getHours()) + "h" + pad(n.getMinutes());
+  $("updated").innerHTML = "Météo " + source + " · " + pad(n.getHours()) + "h" + pad(n.getMinutes());
 }
 
 function weatherFailed() {
   // On garde la dernière météo affichée si on en avait une
-  if ($("weather").innerHTML.indexOf("class=\"now\"") === -1) {
+  if ($("weather").innerHTML.indexOf("wx-head") === -1) {
     $("weather").innerHTML = '<div class="wx-msg">Météo indisponible</div>';
   }
   $("updated").innerHTML = "Nouvel essai dans " + CONFIG.weatherEveryMin + " min";
 }
 
-// 1) API Open-Meteo en direct. 2) Plan B : weather.json copié sur le même site
-//    (mis à jour par GitHub Actions) si l'iPad n'arrive pas à joindre l'API.
+// 1) API Open-Meteo en direct. 2) Plan B : weather.json copié sur le même site.
 function loadWeather() {
   getJSON(weatherUrl(),
     function (data) { renderWeather(data, "en direct"); },
@@ -284,6 +599,8 @@ function loadWeather() {
 
 /* ---------- Démarrage ---------- */
 if (window.navigator.standalone) { document.body.className += " standalone"; }
+initRace();
+paintScene(new Date());
 tickClock();
 tickRace();
 loadWeather();
