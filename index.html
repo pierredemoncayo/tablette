@@ -73,12 +73,11 @@ body {
 .clock-box { position: relative; text-align: center; padding-top: 44px; }
 .clock {
   font-size: 150px; line-height: 1; color: #fff;
-  text-shadow:
-    -4px -4px 0 #1b1630, 4px -4px 0 #1b1630, -4px 4px 0 #1b1630, 4px 4px 0 #1b1630,
-    0 -4px 0 #1b1630, 0 4px 0 #1b1630, -4px 0 0 #1b1630, 4px 0 0 #1b1630,
-    0 11px 0 #1b1630;
+  /* 5 ombres au lieu de 9 : le contour reste, l'iPad 3 souffle */
+  text-shadow: -4px -4px 0 #1b1630, 4px -4px 0 #1b1630, -4px 4px 0 #1b1630, 4px 4px 0 #1b1630, 0 10px 0 #1b1630;
 }
-.clock .sec { font-size: 52px; margin-left: 8px; color: #ffcf3f; }
+/* les secondes changent chaque seconde : ombre simple pour ne pas tout redessiner */
+.clock .sec { font-size: 52px; margin-left: 8px; color: #ffcf3f; text-shadow: 3px 3px 0 #1b1630; }
 .date {
   display: inline-block; margin-top: 12px;
   font-size: 23px; font-weight: 900; text-transform: capitalize;
@@ -154,26 +153,14 @@ body {
 .race-done { -webkit-flex: 1; flex: 1; text-align: right; font-size: 54px; color: #fff;
   text-shadow: -3px -3px 0 #1b1630, 3px -3px 0 #1b1630, -3px 3px 0 #1b1630, 3px 3px 0 #1b1630, 0 6px 0 #1b1630; }
 
-/* --- Petites animations (légères pour l'iPad 3) --- */
-@-webkit-keyframes bob { 0%, 100% { -webkit-transform: translateY(0); } 50% { -webkit-transform: translateY(-7px); } }
-@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-@-webkit-keyframes drift { 0% { -webkit-transform: translateX(-12%); } 100% { -webkit-transform: translateX(112%); } }
-@keyframes drift { 0% { transform: translateX(-12%); } 100% { transform: translateX(112%); } }
-.bob { -webkit-animation: bob 4s ease-in-out infinite; animation: bob 4s ease-in-out infinite; }
-.drift {
-  position: absolute; top: 20%; left: -18%; width: 120px; height: 70px;
-  -webkit-animation: drift 70s linear infinite; animation: drift 70s linear infinite;
-}
+/* Pas d'animation permanente : l'iPad 3 (2012, écran Retina) ne suit pas.
+   Petit nuage fixe dans le ciel de jour. */
+.drift { position: absolute; top: 20%; left: 62%; width: 110px; height: 64px; }
 .drift svg { display: block; width: 100%; height: 100%; }
 
-/* --- Deux pages qui glissent --- */
-.screen {
-  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-  -webkit-transition: -webkit-transform 0.7s ease, opacity 0.7s ease;
-  transition: transform 0.7s ease, opacity 0.7s ease;
-}
-.screen.off { -webkit-transform: translateX(100%); transform: translateX(100%); opacity: 0; }
-.screen.gone { -webkit-transform: translateX(-100%); transform: translateX(-100%); opacity: 0; }
+/* --- Deux pages : bascule instantanée (une page cachée n'est pas dessinée) --- */
+.screen { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+.screen.off, .screen.gone { display: none; }
 .dots { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; z-index: 5; }
 .dot {
   display: inline-block; width: 11px; height: 11px; margin: 0 5px;
@@ -623,20 +610,23 @@ function weatherUrl() {
     "&timezone=Europe%2FParis&forecast_days=4";
 }
 
+// fail(raison) reçoit un petit texte pour comprendre ce qui coince sur l'iPad
 function getJSON(url, ok, fail) {
-  var x = new XMLHttpRequest();
-  x.open("GET", url, true);
-  x.timeout = 15000;
+  var x = new XMLHttpRequest(), done = false;
+  var end = function (why) { if (!done) { done = true; fail(why); } };
+  try { x.open("GET", url, true); } catch (e) { end("ouverture"); return; }
+  x.timeout = 45000;
   x.onreadystatechange = function () {
-    if (x.readyState !== 4) return;
+    if (x.readyState !== 4 || done) return;
     if (x.status === 200) {
       var data;
-      try { data = JSON.parse(x.responseText); } catch (e) { fail(); return; }
-      ok(data);
-    } else { fail(); }
+      try { data = JSON.parse(x.responseText); } catch (e) { end("réponse illisible"); return; }
+      done = true; ok(data);
+    } else { end(x.status ? "erreur " + x.status : "connexion refusée"); }
   };
-  x.ontimeout = function () { fail(); };
-  x.send();
+  x.ontimeout = function () { end("délai dépassé"); };
+  x.onerror = function () { end("connexion refusée"); };
+  try { x.send(); } catch (e) { end("envoi"); }
 }
 
 // "2026-11-29" -> objet Date local (sans passer par le parseur ISO d'iOS 9)
@@ -654,7 +644,7 @@ function renderWeather(data, source) {
   paintScene(new Date());
 
   var tmin = Math.round(d.temperature_2m_min[0]), tmax = Math.round(d.temperature_2m_max[0]);
-  var html = '<div class="wx-head"><div class="wx-big bob">' + wxIcon(c.weathercode, isDay) + '</div><div>' +
+  var html = '<div class="wx-head"><div class="wx-big">' + wxIcon(c.weathercode, isDay) + '</div><div>' +
     '<div class="temp fred">' + Math.round(c.temperature) + '<sup>°</sup></div>' +
     '<div class="desc">' + wxText(c.weathercode) + '</div></div></div>' +
     '<div class="chips"><span class="chip cold">↓ ' + tmin + '°</span><span class="chip hot">↑ ' + tmax +
@@ -671,23 +661,23 @@ function renderWeather(data, source) {
   $("updated").innerHTML = "Météo " + source + " · " + pad(n.getHours()) + "h" + pad(n.getMinutes());
 }
 
-function weatherFailed() {
+// En cas d'échec : nouvel essai dans 1 min (puis 2, 4, 8… jusqu'à 15 min), au lieu d'attendre 30 min.
+var wxRetry = 1, wxTimer = null;
+function weatherFailed(why) {
   // On garde la dernière météo affichée si on en avait une
   if ($("weather").innerHTML.indexOf("wx-head") === -1) {
-    $("weather").innerHTML = '<div class="wx-msg">Météo indisponible</div>';
+    $("weather").innerHTML = '<div class="wx-msg">Météo indisponible<br><small>' + (why || "") + '</small></div>';
   }
-  $("updated").innerHTML = "Nouvel essai dans " + CONFIG.weatherEveryMin + " min";
+  $("updated").innerHTML = "Météo : " + (why || "échec") + " · nouvel essai dans " + wxRetry + " min";
+  if (wxTimer) clearTimeout(wxTimer);
+  wxTimer = setTimeout(loadWeather, wxRetry * 60 * 1000);
+  wxRetry = Math.min(wxRetry * 2, 15);
 }
 
-// 1) API Open-Meteo en direct. 2) Plan B : weather.json copié sur le même site.
 function loadWeather() {
   getJSON(weatherUrl(),
-    function (data) { renderWeather(data, "en direct"); },
-    function () {
-      getJSON("weather.json?t=" + new Date().getTime(),
-        function (data) { renderWeather(data, "relais"); },
-        weatherFailed);
-    });
+    function (data) { wxRetry = 1; renderWeather(data, "en direct"); },
+    weatherFailed);
 }
 
 /* ============================================================
@@ -778,17 +768,22 @@ function renderKpi(data) {
   $("kpi-grid").innerHTML = html;
 }
 
-var kpiLoaded = false;
+var kpiLoaded = false, kpiTimer = null;
 function loadKpi() {
   getJSON("kpi.json?t=" + new Date().getTime(),
     function (data) { kpiLoaded = true; renderKpi(data); },
-    function () { if (!kpiLoaded) kpiMsg("Chiffres indisponibles", "Nouvel essai dans " + CONFIG.kpiEveryMin + " min"); });
+    function (why) {
+      if (!kpiLoaded) kpiMsg("Chiffres indisponibles", (why || "") + " · nouvel essai dans 1 min");
+      if (kpiTimer) clearTimeout(kpiTimer);
+      kpiTimer = setTimeout(loadKpi, 60 * 1000);   // réessaie vite, sans attendre 10 min
+    });
 }
 
 /* ---------- Alternance des deux pages ---------- */
 var pageIdx = 0, pageTimer = null;
 function showPage(i) {
   pageIdx = i;
+  if (i === 0) { tickClock(); tickRace(); }   // la page 1 se remet à l'heure avant d'apparaître
   $("p1").className = "screen" + (i === 0 ? "" : " gone");
   $("p2").className = "screen" + (i === 1 ? "" : " off");
   $("d1").className = "dot" + (i === 0 ? " on" : "");
@@ -820,17 +815,19 @@ document.addEventListener("click", function () {
 }, false);
 
 /* ---------- Démarrage ---------- */
-$("kpi-logo").innerHTML = kIco("logo");
-loadKpi();
-setInterval(loadKpi, CONFIG.kpiEveryMin * 60 * 1000);
-startPageTimer();
 if (window.navigator.standalone) { document.body.className += " standalone"; }
 initRace();
 paintScene(new Date());
 tickClock();
 tickRace();
+$("kpi-logo").innerHTML = kIco("logo");
+// la météo d'abord, les chiffres 3 s plus tard : le vieil iPad ne fait pas tout en même temps
 loadWeather();
-setInterval(function () { tickClock(); tickRace(); }, 1000);
+setTimeout(loadKpi, 3000);
+setInterval(loadKpi, CONFIG.kpiEveryMin * 60 * 1000);
+startPageTimer();
+// l'horloge ne se redessine que si la page 1 est affichée
+setInterval(function () { if (pageIdx === 0) { tickClock(); tickRace(); } }, 1000);
 setInterval(loadWeather, CONFIG.weatherEveryMin * 60 * 1000);
 setTimeout(function () { window.location.reload(); }, CONFIG.reloadEveryHours * 3600 * 1000);
 </script>
