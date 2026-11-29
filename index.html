@@ -798,8 +798,26 @@ function startPageTimer() {
   if (pageTimer) clearInterval(pageTimer);
   pageTimer = setInterval(function () { showPage(pageIdx === 0 ? 1 : 0); }, CONFIG.pageEverySec * 1000);
 }
-// un toucher n'importe où = page suivante (et le minuteur repart de zéro)
-document.addEventListener("click", function () { showPage(pageIdx === 0 ? 1 : 0); startPageTimer(); }, false);
+// Doigt : glisser vers la gauche = page 2, vers la droite = page 1, simple toucher = page suivante.
+// (iOS 9 n'envoie pas de "click" sur un fond de page : on écoute les événements tactiles.)
+var tX = null, tY = null, lastTouch = 0;
+function goPage(i) { if (i !== pageIdx) showPage(i); startPageTimer(); }
+document.addEventListener("touchstart", function (e) {
+  var t = e.touches[0]; tX = t.clientX; tY = t.clientY;
+}, false);
+document.addEventListener("touchmove", function (e) { e.preventDefault(); }, false); // pas de rebond de la page
+document.addEventListener("touchend", function (e) {
+  if (tX === null) return;
+  var t = e.changedTouches[0], dx = t.clientX - tX, dy = t.clientY - tY;
+  tX = null; lastTouch = new Date().getTime();
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { goPage(dx < 0 ? 1 : 0); }
+  else if (Math.abs(dx) < 15 && Math.abs(dy) < 15) { goPage(pageIdx === 0 ? 1 : 0); }
+}, false);
+// souris (ordinateur) : clic = page suivante ; ignoré juste après un toucher
+document.addEventListener("click", function () {
+  if (new Date().getTime() - lastTouch < 800) return;
+  goPage(pageIdx === 0 ? 1 : 0);
+}, false);
 
 /* ---------- Démarrage ---------- */
 $("kpi-logo").innerHTML = kIco("logo");
