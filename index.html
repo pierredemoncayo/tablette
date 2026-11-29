@@ -166,6 +166,76 @@ body {
 }
 .drift svg { display: block; width: 100%; height: 100%; }
 
+/* --- Deux pages : bascule instantanée (une page cachée n'est pas dessinée) --- */
+.screen { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+.screen.off, .screen.gone { display: none; }
+.dots { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; z-index: 5; }
+.dot {
+  display: inline-block; width: 11px; height: 11px; margin: 0 5px;
+  border-radius: 50%; background: #3a3260; border: 2px solid #1b1630;
+}
+.dot.on { background: #ffcf3f; }
+
+/* --- Page KPI --- */
+.kpi-head {
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: space-between; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.kpi-title {
+  font-size: 40px; color: #fff; line-height: 1;
+  text-shadow: -3px -3px 0 #1b1630, 3px -3px 0 #1b1630, -3px 3px 0 #1b1630, 3px 3px 0 #1b1630, 0 6px 0 #0e0b1c;
+}
+.kpi-logo { display: inline-block; width: 52px; height: 52px; vertical-align: middle; margin: -8px 12px 0 0; }
+.kpi-logo svg { display: block; width: 100%; height: 100%; }
+.kpi-when {
+  background: #fff; border: 3px solid #1b1630; border-radius: 40px;
+  padding: 4px 16px 5px; font-size: 16px; font-weight: 900; box-shadow: 0 4px 0 #0e0b1c;
+}
+.kpi-when.old { background: #ffcf3f; }
+.kpi-grid {
+  -webkit-flex: 1; flex: 1;
+  display: -webkit-flex; display: flex;
+  -webkit-flex-wrap: wrap; flex-wrap: wrap;
+  -webkit-align-content: space-between; align-content: space-between;
+  -webkit-justify-content: space-between; justify-content: space-between;
+}
+.kc {
+  position: relative; box-sizing: border-box;
+  width: 18.6%; height: 48.5%;
+  border: 4px solid #1b1630; border-radius: 26px; box-shadow: 0 7px 0 #0e0b1c;
+  padding: 12px 12px 10px; overflow: hidden; text-align: center;
+}
+.kc-ico { width: 66px; height: 66px; margin: 6px auto 2px; }
+.kc-ico svg { display: block; width: 100%; height: 100%; }
+.kc-ring { position: relative; width: 108px; height: 108px; margin: 2px auto 0; }
+.kc-ring svg { display: block; width: 100%; height: 100%; }
+.kc-ring .in {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center;
+  -webkit-justify-content: center; justify-content: center;
+}
+.kc-n { font-size: 46px; line-height: 1; color: #1b1630; white-space: nowrap; }
+.kc-n.long { font-size: 34px; padding: 6px 0 4px; }
+.kc-ring .kc-n { font-size: 28px; }
+.kc-bub {
+  display: inline-block; min-width: 70%; margin-top: 8px;
+  background: #fff; border: 3px solid #1b1630; border-radius: 18px; padding: 6px 8px 4px;
+  box-shadow: 0 4px 0 #1b1630;
+}
+.kc-l { font-size: 20px; font-weight: 900; margin-top: 12px; line-height: 1.1; color: #1b1630; }
+.kc-bar {
+  height: 14px; margin: 12px 4px 0; overflow: hidden;
+  background: #fff; border: 3px solid #1b1630; border-radius: 10px;
+}
+.kc-bar i { display: block; height: 100%; border-right: 3px solid #1b1630; }
+.kc-p { font-size: 13px; font-weight: 900; margin-top: 3px; color: #1b1630; }
+.kc-s { font-size: 13.5px; font-weight: 800; line-height: 1.25; margin-top: 6px; color: #1b1630; opacity: 0.8; }
+.kpi-msg { width: 100%; text-align: center; color: #fff; font-size: 24px; padding-top: 120px; }
+.kpi-msg small { display: block; font-size: 16px; color: #9d97b5; margin-top: 10px; }
+
 /* Portrait */
 @media (orientation: portrait) {
   .row.top { -webkit-flex-direction: column; flex-direction: column; -webkit-flex: 3; flex: 3; }
@@ -178,6 +248,7 @@ body {
 </style>
 </head>
 <body>
+<div class="screen" id="p1">
 <div class="page">
 
   <div class="row top">
@@ -211,6 +282,20 @@ body {
   </div>
 
 </div>
+</div>
+
+<!-- ===== Page 2 : KPI's entrepôt ===== -->
+<div class="screen off" id="p2">
+<div class="page">
+  <div class="kpi-head">
+    <div class="kpi-title fred"><span class="kpi-logo" id="kpi-logo"></span>KPI's entrepôt</div>
+    <div class="kpi-when" id="kpi-when">Chargement…</div>
+  </div>
+  <div class="kpi-grid" id="kpi-grid"></div>
+</div>
+</div>
+
+<div class="dots"><span class="dot on" id="d1"></span><span class="dot" id="d2"></span></div>
 
 <script>
 /* ============================================================
@@ -225,7 +310,9 @@ var CONFIG = {
   // (on évite new Date("2027-04-25T08:00") : iOS 9 le lit en UTC)
   race: { name: "Triathlon<br>de Cannes", format: "Format M", y: 2027, m: 4, d: 25, h: 8, mi: 0 },
   weatherEveryMin: 30,
-  reloadEveryHours: 6   // rechargement complet : évite les fuites mémoire sur un vieil iPad
+  reloadEveryHours: 6,  // rechargement complet : évite les fuites mémoire sur un vieil iPad
+  kpiEveryMin: 10,
+  pageEverySec: 30      // alternance automatique des deux pages
 };
 
 var INK = "#1b1630";
@@ -597,6 +684,112 @@ function loadWeather() {
     });
 }
 
+/* ============================================================
+   PAGE 2 : KPI's ENTREPÔT
+   Source : kpi.json, à côté de cette page. L'artefact Entrepôt envoie ses KPI dans
+   l'onglet « KPI journal » du Sheet ; Claude recopie la dernière ligne dans kpi.json
+   quand Pierre le demande. Format :
+   { "date": "29/11/2026", "heure": "19:23",
+     "kpi": { "CLI": { "n": "86", "s": "détail", "p": "21,5 %" }, ... } }
+   ============================================================ */
+var KPIS = [
+  { k: "CLI",               c: "#ec4899", bg: "#f9b4d8", i: "cli" },
+  { k: "RES",               c: "#14b8a6", bg: "#9de9df", i: "res" },
+  { k: "Réf RES",           c: "#0d9488", bg: "#c4f5ec", i: "ref" },
+  { k: "EPE libres",        c: "#22c55e", bg: "#b5f2c6", i: "epe" },
+  { k: "Occupé intérieur",  c: "#0ea5e9", bg: "#b3e2fc", i: "occ" },
+  { k: "Occupé extérieur",  c: "#65a30d", bg: "#dcf7a8", i: "ext" },
+  { k: "Inventaire",        c: "#eab308", bg: "#fdeb9c", i: "inv" },
+  { k: "Erreur inventaire", c: "#f43f5e", bg: "#fed2d8", i: "err" },
+  { k: "Anomalies",         c: "#dc2626", bg: "#fdb0b0", i: "ano" },
+  { k: "Dormants",          c: "#a855f7", bg: "#e3c8fd", i: "dor" }
+];
+
+// Icônes cartoon (viewBox 40x40)
+function kIco(name) {
+  var o = 'stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+  var pallet = '<rect x="5" y="31" width="30" height="5" rx="1" fill="#c98d55" ' + o + '/>';
+  var b = '';
+  if (name === "cli") b = '<circle cx="20" cy="13" r="7" fill="#ffd2a6" ' + o + '/><path d="M8,35 C8,25 14,22 20,22 C26,22 32,25 32,35 Z" fill="#ec4899" ' + o + '/>';
+  else if (name === "res") b = pallet + '<rect x="8" y="12" width="24" height="19" rx="2" fill="#e8b878" ' + o + '/><path d="M8,19 h24 M20,12 v7" ' + o + ' fill="none"/>';
+  else if (name === "ref") b = '<rect x="5" y="9" width="30" height="22" rx="3" fill="#fff" ' + o + '/><path d="M10,14 v12 M13,14 v12 M17,14 v12 M19,14 v12 M23,14 v12 M27,14 v12 M30,14 v12" stroke="' + INK + '" stroke-width="2"/>';
+  else if (name === "epe") b = pallet + '<rect x="8" y="10" width="24" height="20" rx="2" fill="none" ' + o + ' stroke-dasharray="4 3"/><path d="M16,20 h8 M20,16 v8" ' + o + ' stroke="#22c55e" stroke-width="3.5"/>';
+  else if (name === "occ") b = '<path d="M4,18 L20,7 L36,18 V35 H4 Z" fill="#b3e2fc" ' + o + '/><rect x="12" y="21" width="16" height="14" fill="#fff" ' + o + '/><path d="M12,25 h16 M12,29 h16" stroke="' + INK + '" stroke-width="2"/>';
+  else if (name === "ext") b = '<circle cx="30" cy="10" r="5" fill="#ffcf3f" ' + o + '/>' + pallet + '<rect x="6" y="18" width="13" height="13" rx="2" fill="#e8b878" ' + o + '/><rect x="21" y="22" width="12" height="9" rx="2" fill="#e8b878" ' + o + '/>';
+  else if (name === "inv") b = '<rect x="8" y="7" width="24" height="29" rx="3" fill="#fff" ' + o + '/><rect x="14" y="4" width="12" height="6" rx="2" fill="#eab308" ' + o + '/><path d="M13,22 l4,4 l9,-9" fill="none" ' + o + ' stroke="#22c55e" stroke-width="3.5"/>';
+  else if (name === "err") b = '<path d="M20,5 L36,33 H4 Z" fill="#ffcf3f" ' + o + '/><path d="M20,15 v9" ' + o + ' stroke-width="3.5"/><circle cx="20" cy="28.5" r="2" fill="' + INK + '"/>';
+  else if (name === "ano") b = '<path d="M11,28 V18 a9,9 0 0 1 18,0 V28 Z" fill="#ff6b6b" ' + o + '/><path d="M8,28 h24" ' + o + ' stroke-width="3"/><circle cx="20" cy="33" r="3" fill="#ffcf3f" ' + o + '/><path d="M4,12 l4,2 M36,12 l-4,2 M20,3 v3" ' + o + '/>';
+  else if (name === "dor") b = '<rect x="6" y="16" width="22" height="19" rx="2" fill="#e8b878" ' + o + '/><path d="M6,22 h22" ' + o + '/><path d="M27,5 h7 l-7,7 h7 M20,9 h5 l-5,5 h5" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  else if (name === "logo") b = pallet + '<rect x="7" y="9" width="26" height="22" rx="3" fill="#ffcf3f" ' + o + '/><path d="M12,26 v-5 M18,26 v-9 M24,26 v-7 M30,26 v-12" ' + o + ' stroke-width="3"/>';
+  return svg("0 0 40 40", b);
+}
+
+// "25 %" -> 0.25 ; "25,5 %" -> 0.255 ; "0,25" -> 0.25 ; "" -> null
+function toRatio(s) {
+  if (!s) return null;
+  var n = parseFloat(String(s).replace(/\s/g, "").replace(",", "."));
+  if (isNaN(n)) return null;
+  if (String(s).indexOf("%") !== -1) n = n / 100;
+  else if (n > 1) n = n / 100;
+  return Math.max(0, Math.min(1, n));
+}
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+function kpiMsg(t, sub) {
+  $("kpi-grid").innerHTML = '<div class="kpi-msg fred">' + t + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+}
+
+function renderKpi(data) {
+  if (!data || !data.kpi || !data.date) {
+    $("kpi-when").innerHTML = "Pas encore de chiffres";
+    kpiMsg("En attente des chiffres", "Ouvre « KPI's entrepôt » dans ton artefact, puis demande à Claude de mettre à jour la tablette.");
+    return;
+  }
+  // fraîcheur : badge jaune si les chiffres ont plus de 26 h
+  var dp = String(data.date).split("/"), when = data.date + " à " + data.heure, old = false;
+  if (dp.length === 3) {
+    var hm = String(data.heure || "").split(":");
+    var dt = new Date(+dp[2], +dp[1] - 1, +dp[0], +(hm[0] || 0), +(hm[1] || 0));
+    old = (new Date().getTime() - dt.getTime()) > 26 * 3600 * 1000;
+    when = pad(+dp[0]) + "/" + pad(+dp[1]) + " à " + (data.heure || "");
+  }
+  $("kpi-when").className = "kpi-when" + (old ? " old" : "");
+  $("kpi-when").innerHTML = (old ? "⚠ Chiffres du " : "Mis à jour le ") + when;
+
+  var html = "";
+  for (var i = 0; i < KPIS.length; i++) {
+    var K = KPIS[i], v = data.kpi[K.k] || {};
+    var n = String(v.n || ""), s = String(v.s || ""), p = String(v.p || ""), r = toRatio(p);
+    html += '<div class="kc" style="background:' + K.bg + '">' +
+      '<div class="kc-ico">' + kIco(K.i) + '</div>' +
+      '<div class="kc-bub"><div class="kc-n fred' + (String(n).length > 5 ? ' long' : '') + '" style="color:' + K.c + '">' + esc(n || "—") + '</div></div>' +
+      '<div class="kc-l">' + K.k + '</div>' +
+      (s ? '<div class="kc-s">' + esc(s) + '</div>' : '') +
+      (r !== null ? '<div class="kc-bar"><i style="width:' + Math.round(r * 100) + '%;background:' + K.c + '"></i></div>' +
+                    (n.indexOf("%") === -1 ? '<div class="kc-p">' + esc(p) + '</div>' : '') : '') +
+      '</div>';
+  }
+  $("kpi-grid").innerHTML = html;
+}
+
+var kpiLoaded = false;
+function loadKpi() {
+  getJSON("kpi.json?t=" + new Date().getTime(),
+    function (data) { kpiLoaded = true; renderKpi(data); },
+    function () { if (!kpiLoaded) kpiMsg("Chiffres indisponibles", "Nouvel essai dans " + CONFIG.kpiEveryMin + " min"); });
+}
+
+/* ---------- Alternance automatique des deux pages (étape 1 : pas de gestes) ---------- */
+var pageIdx = 0;
+function showPage(i) {
+  pageIdx = i;
+  $("p1").className = "screen" + (i === 0 ? "" : " gone");
+  $("p2").className = "screen" + (i === 1 ? "" : " off");
+  $("d1").className = "dot" + (i === 0 ? " on" : "");
+  $("d2").className = "dot" + (i === 1 ? " on" : "");
+}
+setInterval(function () { showPage(pageIdx === 0 ? 1 : 0); }, CONFIG.pageEverySec * 1000);
+
 /* ---------- Démarrage ---------- */
 if (window.navigator.standalone) { document.body.className += " standalone"; }
 initRace();
@@ -606,6 +799,9 @@ tickRace();
 loadWeather();
 setInterval(function () { tickClock(); tickRace(); }, 1000);
 setInterval(loadWeather, CONFIG.weatherEveryMin * 60 * 1000);
+$("kpi-logo").innerHTML = kIco("logo");
+setTimeout(loadKpi, 3000);
+setInterval(loadKpi, CONFIG.kpiEveryMin * 60 * 1000);
 setTimeout(function () { window.location.reload(); }, CONFIG.reloadEveryHours * 3600 * 1000);
 </script>
 </body>
