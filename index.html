@@ -95,6 +95,10 @@ body {
 .wx-msg { font-size: 3vh; color: #6d737c; }
 .updated { font-size: 1.8vh; color: #3d4148; text-align: right; margin-top: 0.6vh; }
 
+/* Lancé depuis l'écran d'accueil : la barre d'état iOS (heure, batterie, 20 px)
+   reste par-dessus la page, on décale le contenu pour qu'elle ne le chevauche pas */
+.standalone .page { padding-top: 28px; }
+
 /* Portrait */
 @media (orientation: portrait) {
   .clock { font-size: 15vh; }
@@ -279,6 +283,7 @@ function loadWeather() {
 }
 
 /* ---------- Démarrage ---------- */
+if (window.navigator.standalone) { document.body.className += " standalone"; }
 tickClock();
 tickRace();
 loadWeather();
