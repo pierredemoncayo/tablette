@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Diagnostic tablette</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { margin: 0; padding: 24px; background: #1b1630; color: #fff; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+h1 { font-size: 34px; margin: 0 0 16px; }
+.t { font-size: 24px; padding: 14px 18px; margin-bottom: 12px; border-radius: 16px; background: #2c2550; border: 3px solid #000; }
+.ok { background: #1f7a45; }
+.ko { background: #b3263a; }
+.t b { display: block; font-size: 20px; opacity: 0.85; margin-bottom: 4px; }
+.info { font-size: 15px; color: #b9b3d6; margin-top: 18px; word-wrap: break-word; }
+</style>
+</head>
+<body>
+<h1>Diagnostic tablette</h1>
+<div id="out"></div>
+<div class="info" id="info"></div>
+<script>
+// ES5 uniquement (iOS 9)
+var TESTS = [
+  { nom: "1. Chiffres KPI (même site)", url: "kpi.json" },
+  { nom: "2. Météo Open-Meteo", url: "https://api.open-meteo.com/v1/forecast?latitude=43.6&longitude=6.995&current_weather=true" },
+  { nom: "3. Page du dashboard (même site)", url: "index.html" }
+];
+function line(i, cls, txt) {
+  var d = document.getElementById("t" + i);
+  d.className = "t " + cls;
+  d.innerHTML = "<b>" + TESTS[i].nom + "</b>" + txt;
+}
+function run(i) {
+  if (i >= TESTS.length) return;
+  var t0 = new Date().getTime(), x = new XMLHttpRequest(), done = false;
+  var fin = function (cls, txt) {
+    if (done) return; done = true;
+    line(i, cls, txt + " · " + ((new Date().getTime() - t0) / 1000).toFixed(1) + " s");
+    run(i + 1);
+  };
+  line(i, "", "en cours…");
+  try {
+    x.open("GET", TESTS[i].url + (TESTS[i].url.indexOf("?") === -1 ? "?" : "&") + "t=" + t0, true);
+    x.timeout = 45000;
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      if (x.status === 200) fin("ok", "OK, " + x.responseText.length + " caractères reçus");
+      else fin("ko", x.status ? "ÉCHEC : erreur " + x.status : "ÉCHEC : connexion refusée (statut 0)");
+    };
+    x.ontimeout = function () { fin("ko", "ÉCHEC : délai dépassé"); };
+    x.onerror = function () { fin("ko", "ÉCHEC : erreur réseau"); };
+    x.send();
+  } catch (e) { fin("ko", "ÉCHEC : " + e.message); }
+}
+var h = "";
+for (var i = 0; i < TESTS.length; i++) h += '<div class="t" id="t' + i + '"></div>';
+document.getElementById("out").innerHTML = h;
+document.getElementById("info").innerHTML =
+  "Adresse : " + location.href + "<br>Écran d'accueil : " + (window.navigator.standalone ? "oui" : "non") +
+  "<br>Heure iPad : " + new Date().toString() + "<br>" + navigator.userAgent;
+run(0);
+</script>
+</body>
+</html>
