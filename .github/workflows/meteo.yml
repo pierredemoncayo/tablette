@@ -1,0 +1,25 @@
+# Plan B météo : toutes les 30 min, GitHub récupère la météo de Mougins
+# et la dépose dans weather.json, sur le même site que le dashboard.
+# Si le vieil iPad n'arrive pas à joindre l'API Open-Meteo, il lit ce fichier.
+name: Météo relais
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  meteo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger la météo
+        run: |
+          curl -sf "https://api.open-meteo.com/v1/forecast?latitude=43.6000&longitude=6.9950&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=Europe%2FParis&forecast_days=4" -o weather.json
+      - name: Enregistrer
+        run: |
+          git config user.name "meteo-bot"
+          git config user.email "meteo-bot@users.noreply.github.com"
+          git add weather.json
+          git diff --cached --quiet || git commit -m "Météo $(date -u +%H:%M)"
+          git push
